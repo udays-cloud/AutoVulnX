@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h2>Console</h2>
+    <p class="text-muted">Real-time scan output</p>
+  </div>
+  <a href="/api/logs" class="btn btn-sm btn-outline-secondary" download="autovulnx_console.txt">
+    <i class="fa fa-download me-1"></i>Download
+  </a>
+</div>
+
+<div class="card avx-card">
+  <div class="card-body p-0">
+    <div id="console-box">
+      <div class="console-info">Console will populate once a scan starts...</div>
+      <div id="console-stream"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let logOffset = 0;
+function pollLogs() {
+  fetch(`/api/logs?offset=${logOffset}`).then(r=>r.json()).then(d => {
+    if (d.logs && d.logs.length) {
+      const el = document.getElementById("console-stream");
+      d.logs.forEach(line => {
+        const div = document.createElement("div");
+        div.className = "console-line";
+        if (line.includes("[FOUND]") || line.includes("SQLi") || line.includes("XSS") || line.includes("SSRF")) {
+          div.classList.add("c-vuln");
+        } else if (line.includes("[ERROR]")) {
+          div.classList.add("c-error");
+        } else if (line.includes("[CRAWL]")) {
+          div.classList.add("c-crawl");
+        }
+        div.textContent = line;
+        el.appendChild(div);
+      });
+      logOffset = d.total;
+      const box = document.getElementById("console-box");
+      box.scrollTop = box.scrollHeight;
+    }
+  });
+}
+setInterval(pollLogs, 1500);
+pollLogs();
+</script>
+{% endblock %}

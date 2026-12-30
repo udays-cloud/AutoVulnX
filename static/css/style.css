@@ -1,0 +1,197 @@
+:root {
+  --sidebar-bg: #0f0f1a;
+  --sidebar-width: 220px;
+  --accent: #4f8ef7;
+  --card-bg: #fff;
+  --page-bg: #f0f2f5;
+}
+
+body {
+  background: var(--page-bg);
+  font-family: 'Segoe UI', sans-serif;
+  margin: 0; padding: 0;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  color: #ccc;
+  z-index: 100;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-brand {
+  padding: 18px 16px 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+.sidebar-brand .fa { color: var(--accent); font-size: 18px; }
+.brand-ver { font-size: 10px; color: #555; margin-left: auto; }
+
+/* Global progress bar (under brand) */
+#global-progress {
+  display: none;
+  padding: 0 12px 8px;
+  background: var(--sidebar-bg);
+}
+#global-progress .progress {
+  height: 4px;
+  background: rgba(255,255,255,.1);
+  border-radius: 2px;
+}
+#global-progress .progress-bar {
+  background: var(--accent);
+  transition: width .4s;
+  border-radius: 2px;
+}
+
+.sidebar-nav { padding: 10px 0; flex: 1; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 16px;
+  color: #9a9ab0;
+  text-decoration: none;
+  font-size: 13.5px;
+  transition: all .15s;
+  border-left: 3px solid transparent;
+}
+.nav-item:hover, .nav-item.active {
+  color: #fff;
+  background: rgba(79,142,247,.12);
+  border-left-color: var(--accent);
+}
+.nav-item .fa { width: 16px; text-align: center; font-size: 13px; }
+
+.sidebar-footer {
+  padding: 14px 16px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  font-size: 12px;
+  color: #555;
+}
+
+/* ── Main ── */
+.main-content {
+  margin-left: var(--sidebar-width);
+  padding: 26px 30px;
+  min-height: 100vh;
+}
+
+/* ── Cards ── */
+.avx-card {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  background: var(--card-bg);
+}
+.avx-card .card-header {
+  background: #f8f9fa;
+  border-bottom: 1px solid #eee;
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 11px 16px;
+  border-radius: 10px 10px 0 0;
+}
+
+/* ── Page header ── */
+.page-header { margin-bottom: 22px; }
+.page-header h2 { margin: 0; font-size: 21px; font-weight: 700; }
+
+/* ── Stats ── */
+.stat-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 18px;
+  border-left: 4px solid;
+  box-shadow: 0 1px 3px rgba(0,0,0,.07);
+  text-align: center;
+}
+.stat-num  { font-size: 34px; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 12px; color: #777; margin-top: 4px; }
+
+/* ── Severity badges ── */
+.badge.sev-critical { background: #dc3545 !important; }
+.badge.sev-high     { background: #fd7e14 !important; }
+.badge.sev-medium   { background: #ffc107 !important; color: #333 !important; }
+.badge.sev-low      { background: #28a745 !important; }
+
+/* ── Console ── */
+#console-box {
+  background: #0d1117;
+  color: #c9d1d9;
+  font-family: 'Courier New', monospace;
+  font-size: 12.5px;
+  padding: 16px;
+  border-radius: 10px;
+  min-height: 450px;
+  max-height: 72vh;
+  overflow-y: auto;
+}
+.console-info { color: #58a6ff; margin-bottom: 6px; font-style: italic; }
+.console-line { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,.03); line-height: 1.5; }
+.console-line.c-vuln  { color: #ff7b72; font-weight: 700; background: rgba(255,123,114,.06); padding: 3px 4px; }
+.console-line.c-error { color: #f85149; }
+.console-line.c-crawl { color: #7ee787; }
+.console-line.c-scan  { color: #e3b341; }
+.console-line.c-ok    { color: #3fb950; font-weight: 600; }
+
+/* ── Reports ── */
+.report-card {
+  display: flex; flex-direction: column;
+  align-items: center; padding: 22px 14px;
+  border: 2px solid #eee; border-radius: 10px;
+  text-align: center; cursor: pointer;
+  background: #fff; color: #333;
+  transition: all .15s; text-decoration: none;
+}
+.report-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px rgba(79,142,247,.15);
+  transform: translateY(-2px);
+}
+.report-icon { margin-bottom: 10px; }
+.report-label { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+
+/* ── Table ── */
+.table th {
+  background: #f8f9fa; font-size: 12.5px;
+  font-weight: 600; border-bottom: 2px solid #dee2e6;
+}
+.table td { vertical-align: middle; font-size: 12.5px; }
+
+/* ── Auth panel ── */
+.auth-section {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.auth-section h6 {
+  color: #e65100;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+/* ── Vuln detail modal ── */
+.vuln-detail pre {
+  background: #f6f8fa;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

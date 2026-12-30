@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h2>Dashboard</h2>
+  <p class="text-muted">Scan overview</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card border-danger">
+      <div class="stat-num text-danger" id="d-critical">0</div>
+      <div class="stat-label">Critical</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card border-warning">
+      <div class="stat-num text-warning" id="d-high">0</div>
+      <div class="stat-label">High</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card border-info">
+      <div class="stat-num text-info" id="d-assets">0</div>
+      <div class="stat-label">Assets</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card border-success">
+      <div class="stat-num text-success" id="d-total">0</div>
+      <div class="stat-label">Total Vulns</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card avx-card h-100">
+      <div class="card-header">Scan Info</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><td class="text-muted">Target</td><td id="d-target">—</td></tr>
+          <tr><td class="text-muted">Status</td><td id="d-status">Idle</td></tr>
+          <tr><td class="text-muted">Started</td><td id="d-started">—</td></tr>
+          <tr><td class="text-muted">URLs Scanned</td><td id="d-urls">0</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card avx-card h-100">
+      <div class="card-header">Recent Vulnerabilities</div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush" id="d-recent-vulns">
+          <li class="list-group-item text-muted small">No vulnerabilities yet</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function refreshDashboard() {
+  fetch("/api/scan/status").then(r=>r.json()).then(d => {
+    document.getElementById("d-target").textContent = d.target || "—";
+    document.getElementById("d-status").innerHTML = d.running
+      ? '<span class="badge bg-success">Scanning</span>'
+      : '<span class="badge bg-secondary">Idle</span>';
+    document.getElementById("d-started").textContent = d.start_time || "—";
+    document.getElementById("d-assets").textContent = d.asset_count;
+    document.getElementById("d-urls").textContent = d.asset_count;
+    document.getElementById("d-total").textContent = d.vuln_count;
+  });
+  fetch("/api/vulnerabilities").then(r=>r.json()).then(vulns => {
+    const crit = vulns.filter(v=>v.severity==="Critical").length;
+    const high = vulns.filter(v=>v.severity==="High").length;
+    document.getElementById("d-critical").textContent = crit;
+    document.getElementById("d-high").textContent = high;
+    const el = document.getElementById("d-recent-vulns");
+    if (vulns.length === 0) {
+      el.innerHTML = '<li class="list-group-item text-muted small">No vulnerabilities yet</li>';
+    } else {
+      el.innerHTML = vulns.slice(-5).reverse().map(v =>
+        `<li class="list-group-item list-group-item-action py-2">
+           <span class="badge sev-${v.severity.toLowerCase()} me-2">${v.severity}</span>
+           <span class="small">${v.type}</span>
+           <div class="text-muted" style="font-size:11px">${v.url.substring(0,60)}</div>
+         </li>`
+      ).join("");
+    }
+  });
+}
+refreshDashboard();
+setInterval(refreshDashboard, 3000);
+</script>
+{% endblock %}

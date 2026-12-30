@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h2>Assessment</h2>
+  <p class="text-muted">Configure and launch a vulnerability scan</p>
+</div>
+
+<!-- Auth Section -->
+<div class="auth-section">
+  <h6><i class="fa fa-key me-1"></i> Authentication (Optional — needed for DVWA, login-protected apps)</h6>
+  <div class="row g-2">
+    <div class="col-12">
+      <label class="form-label small fw-semibold">Session Cookie</label>
+      <input id="a-cookie" type="text" class="form-control form-control-sm"
+             placeholder="PHPSESSID=abc123; security=low"
+             title="Paste cookies from browser DevTools → Network → Request Headers → Cookie">
+      <div class="form-text">
+        For DVWA: login, then open DevTools (F12) → Network tab → any request →
+        copy the <code>Cookie</code> header value and paste above.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card avx-card">
+  <div class="card-body">
+    <ul class="nav nav-tabs mb-4" id="assessTabs">
+      <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-general">General</a></li>
+      <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-config">Scan Types</a></li>
+      <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-advanced">Advanced</a></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- General -->
+      <div class="tab-pane fade show active" id="tab-general">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Target URL *</label>
+          <input id="a-target" type="url" class="form-control"
+                 placeholder="http://localhost/dvwa/vulnerabilities/sqli/?id=1&Submit=Submit">
+          <div class="form-text">Full URL of the vulnerable page. Include query params if testing specific endpoint.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Crawl Depth</label>
+          <select id="a-depth" class="form-select">
+            <option value="1">1 — Current page only</option>
+            <option value="2" selected>2 — Normal</option>
+            <option value="3">3 — Deep (slower)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Scan Types -->
+      <div class="tab-pane fade" id="tab-config">
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="chk-sqli" checked>
+          <label class="form-check-label" for="chk-sqli">
+            <strong>SQL Injection</strong>
+            <div class="text-muted small">Error-based, Boolean-blind, Time-based detection</div>
+          </label>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="chk-xss" checked>
+          <label class="form-check-label" for="chk-xss">
+            <strong>Cross-Site Scripting (XSS)</strong>
+            <div class="text-muted small">Reflected XSS — checks if payload appears unencoded in response</div>
+          </label>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="chk-ssrf" checked>
+          <label class="form-check-label" for="chk-ssrf">
+            <strong>SSRF</strong>
+            <div class="text-muted small">Detects URL parameters that fetch internal resources</div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Advanced -->
+      <div class="tab-pane fade" id="tab-advanced">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Custom Headers</label>
+          <textarea id="a-headers" class="form-control" rows="3"
+                    placeholder="Authorization: Bearer token123&#10;X-Custom: value"></textarea>
+          <div class="form-text">One header per line in <code>Key: Value</code> format</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Request Delay (seconds)</label>
+          <input type="number" id="a-delay" class="form-control" value="0.3"
+                 min="0" max="5" step="0.1">
+          <div class="form-text">Increase to avoid rate limiting. Decrease for faster scans.</div>
+        </div>
+      </div>
+    </div>
+
+    <hr>
+    <div class="d-flex gap-2 align-items-center">
+      <button class="btn btn-primary px-4" onclick="startAssessment()" id="start-btn">
+        <i class="fa fa-play me-1"></i> Run Assessment
+      </button>
+      <button class="btn btn-outline-danger" onclick="stopScan()">
+        <i class="fa fa-stop me-1"></i> Stop
+      </button>
+      <button class="btn btn-outline-secondary ms-auto" onclick="clearResults()">
+        <i class="fa fa-trash me-1"></i> Clear Results
+      </button>
+    </div>
+    <div id="a-status" class="mt-3"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function parseHeaders(raw) {
+  const headers = {};
+  raw.split("\n").forEach(line => {
+    const idx = line.indexOf(":");
+    if (idx > 0) {
+      headers[line.substring(0, idx).trim()] = line.substring(idx+1).trim();
+    }
+  });
+  return headers;
+}
+
+function startAssessment() {
+  const target = document.getElementById("a-target").value.trim();
+  if (!target) { alert("Target URL is required"); return; }
+
+  const types = [];
+  if (document.getElementById("chk-sqli").checked) types.push("sqli");
+  if (document.getElementById("chk-xss").checked)  types.push("xss");
+  if (document.getElementById("chk-ssrf").checked) types.push("ssrf");
+  if (!types.length) { alert("Select at least one scan type"); return; }
+
+  const cookie = document.getElementById("a-cookie").value.trim();
+  const headersRaw = document.getElementById("a-headers").value.trim();
+  const headers = headersRaw ? parseHeaders(headersRaw) : {};
+
+  document.getElementById("start-btn").disabled = true;
+  document.getElementById("a-status").innerHTML =
+    `<div class="alert alert-info"><i class="fa fa-spinner fa-spin me-1"></i>
+    Starting scan on <strong>${target}</strong>...</div>`;
+
+  fetch("/api/scan/start", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      target, scan_types: types,
+      auth_cookie: cookie,
+      custom_headers: headers
+    })
+  }).then(r=>r.json()).then(d => {
+    document.getElementById("start-btn").disabled = false;
+    if (d.error) {
+      document.getElementById("a-status").innerHTML =
+        `<div class="alert alert-danger"><i class="fa fa-exclamation me-1"></i>${d.error}</div>`;
+    } else {
+      document.getElementById("a-status").innerHTML =
+        `<div class="alert alert-success">
+          <i class="fa fa-check me-1"></i>
+          Scan started (ID: <code>${d.scan_id}</code>)!
+          <a href="/console" class="ms-2">Watch Console →</a>
+        </div>`;
+      sessionStorage.setItem("avx_log_offset", "0");
+    }
+  }).catch(e => {
+    document.getElementById("start-btn").disabled = false;
+    document.getElementById("a-status").innerHTML =
+      `<div class="alert alert-danger">Request failed: ${e}</div>`;
+  });
+}
+
+function stopScan() {
+  fetch("/api/scan/stop", {method:"POST"}).then(r=>r.json()).then(() => {
+    document.getElementById("a-status").innerHTML =
+      `<div class="alert alert-warning">Scan stopped.</div>`;
+  });
+}
+
+function clearResults() {
+  if (!confirm("Clear all scan results?")) return;
+  fetch("/api/scan/clear", {method:"POST"}).then(r=>r.json()).then(d => {
+    if (d.error) { alert(d.error); return; }
+    document.getElementById("a-status").innerHTML =
+      `<div class="alert alert-secondary">Results cleared.</div>`;
+    sessionStorage.setItem("avx_log_offset", "0");
+  });
+}
+</script>
+{% endblock %}

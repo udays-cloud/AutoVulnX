@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h2>Quick Start</h2>
+  <p class="text-muted">Fastest way to begin a scan</p>
+</div>
+<div class="card avx-card">
+  <div class="card-body">
+    <p>Enter a target URL and click <strong>GO!</strong> to run a full vulnerability scan with default settings.</p>
+    <p class="text-muted small">Make sure you have <strong>written authorization</strong> to test the target.</p>
+    <div class="row align-items-end g-3 mt-2">
+      <div class="col-md-8">
+        <label class="form-label fw-semibold">Target URL</label>
+        <input id="qs-target" type="url" class="form-control form-control-lg"
+               placeholder="https://example.com" autocomplete="off">
+        <div class="form-text">Full URL including protocol (http/https)</div>
+      </div>
+      <div class="col-md-4">
+        <button id="qs-btn" class="btn btn-success btn-lg w-100" onclick="quickStart()">
+          <i class="fa fa-play me-1"></i> GO!
+        </button>
+      </div>
+    </div>
+    <div id="qs-status" class="mt-3"></div>
+  </div>
+</div>
+
+<div class="card avx-card mt-4">
+  <div class="card-body">
+    <h5>How it works</h5>
+    <ol class="mt-2">
+      <li>You enter a target URL</li>
+      <li>AutoVulnX crawls the site to discover pages and forms</li>
+      <li>It injects payloads to test for SQLi, XSS, and SSRF</li>
+      <li>Results appear in <a href="/vulnerabilities">Vulnerabilities</a> and <a href="/console">Console</a></li>
+    </ol>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function quickStart() {
+  const target = document.getElementById("qs-target").value.trim();
+  if (!target) { alert("Please enter a target URL"); return; }
+  const btn = document.getElementById("qs-btn");
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i> Starting...';
+  fetch("/api/scan/start", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({target, scan_types:["sqli","xss","ssrf"]})
+  }).then(r => r.json()).then(d => {
+    if (d.error) {
+      document.getElementById("qs-status").innerHTML =
+        `<div class="alert alert-danger">${d.error}</div>`;
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa fa-play me-1"></i> GO!';
+    } else {
+      document.getElementById("qs-status").innerHTML =
+        `<div class="alert alert-success">Scan started on <strong>${d.target}</strong>. 
+         <a href="/console">View Console →</a></div>`;
+    }
+  }).catch(() => {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa fa-play me-1"></i> GO!';
+  });
+}
+</script>
+{% endblock %}

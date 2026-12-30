@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+  <div>
+    <h2>Vulnerabilities</h2>
+    <p class="text-muted">Discovered security issues</p>
+  </div>
+  <button class="btn btn-sm btn-outline-secondary" onclick="loadVulns()">
+    <i class="fa fa-refresh me-1"></i>Refresh
+  </button>
+</div>
+
+<div class="card avx-card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0" id="vuln-table">
+      <thead>
+        <tr>
+          <th>Severity</th>
+          <th>Type</th>
+          <th>URL</th>
+          <th>Parameter</th>
+          <th>Method</th>
+          <th>Evidence</th>
+        </tr>
+      </thead>
+      <tbody id="vuln-tbody">
+        <tr><td colspan="6" class="text-center text-muted py-4">No vulnerabilities found yet. Run a scan first.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function loadVulns() {
+  fetch("/api/vulnerabilities").then(r=>r.json()).then(vulns => {
+    const tbody = document.getElementById("vuln-tbody");
+    if (!vulns.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No vulnerabilities found yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = vulns.map(v => `
+      <tr>
+        <td><span class="badge sev-${v.severity.toLowerCase()}">${v.severity}</span></td>
+        <td><small>${v.type}</small></td>
+        <td><small class="text-break">${v.url.substring(0,70)}</small></td>
+        <td><code>${v.parameter}</code></td>
+        <td><span class="badge bg-secondary">${v.method}</span></td>
+        <td><small>${v.evidence}</small></td>
+      </tr>`).join("");
+  });
+}
+loadVulns();
+setInterval(loadVulns, 4000);
+</script>
+{% endblock %}

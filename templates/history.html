@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h2>Scan History</h2>
+  <p class="text-muted">Previous scan summaries</p>
+</div>
+<div class="card avx-card">
+  <div class="card-body p-0">
+    <table class="table mb-0" id="history-table">
+      <thead>
+        <tr>
+          <th>Scan ID</th><th>Target</th><th>Started</th>
+          <th>Vulns</th><th>Assets</th><th>Types</th>
+        </tr>
+      </thead>
+      <tbody id="history-tbody">
+        <tr><td colspan="6" class="text-center text-muted py-4">No history yet</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+fetch("/api/history").then(r=>r.json()).then(h => {
+  const tb = document.getElementById("history-tbody");
+  if (!h.length) return;
+  tb.innerHTML = h.reverse().map(s => `
+    <tr>
+      <td><code>${s.scan_id}</code></td>
+      <td><small>${s.target}</small></td>
+      <td><small>${s.start_time}</small></td>
+      <td><span class="badge bg-danger">${s.vuln_count}</span></td>
+      <td>${s.asset_count}</td>
+      <td><small>${(s.scan_types||[]).join(", ")}</small></td>
+    </tr>`).join("");
+});
+</script>
+{% endblock%}

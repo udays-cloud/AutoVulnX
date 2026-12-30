@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <h2>Reports</h2>
+  <p class="text-muted">Download your scan results</p>
+</div>
+
+<div class="card avx-card">
+  <div class="card-body">
+    <p>Download the latest assessment report in your preferred format.</p>
+    <div class="row g-3 mt-2">
+      <div class="col-md-3">
+        <a href="/api/reports/html" class="report-card text-decoration-none">
+          <div class="report-icon text-primary"><i class="fa fa-file-code fa-3x"></i></div>
+          <div class="report-label">HTML Report</div>
+          <small class="text-muted">Full detailed report</small>
+        </a>
+      </div>
+      <div class="col-md-3">
+        <a href="/api/reports/txt" class="report-card text-decoration-none">
+          <div class="report-icon text-secondary"><i class="fa fa-file-lines fa-3x"></i></div>
+          <div class="report-label">TXT Report</div>
+          <small class="text-muted">Plain text summary</small>
+        </a>
+      </div>
+      <div class="col-md-3">
+        <a href="/api/reports/csv" class="report-card text-decoration-none">
+          <div class="report-icon text-success"><i class="fa fa-file-csv fa-3x"></i></div>
+          <div class="report-label">CSV Report</div>
+          <small class="text-muted">Spreadsheet format</small>
+        </a>
+      </div>
+      <div class="col-md-3">
+        <a href="/api/reports/pdf" class="report-card text-decoration-none">
+          <div class="report-icon text-danger"><i class="fa fa-file-pdf fa-3x"></i></div>
+          <div class="report-label">PDF Report</div>
+          <small class="text-muted">Printable document</small>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
